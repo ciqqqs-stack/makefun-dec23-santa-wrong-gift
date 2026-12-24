@@ -1,24 +1,44 @@
 #!/usr/bin/env python3
-"""Santa's Funniest Excuse for the Wrong Gift entry: writes entry.txt for the grader."""
+"""Santa explains the wrong gift, in one line of at most 160 chars.
+
+The mix-up is concrete -- two similar-looking cursive labels, a train
+set swapped for a trumpet -- and the cost lands on the parents, who
+inherit the dawn concerts.  That delayed sting is the punchline.
+"""
+
 import os
 from pathlib import Path
 
-ENTRY = "Ho ho ho — sorry, kid: the elves labelled 'train set' and 'trumpet' in cursive, and Santa reads neither. Enjoy the 6 a.m. concerts, Mum and Dad."
+MAX_CHARS = 160
+ENTRY = (
+    "Ho ho ho — sorry, kid: the elves wrote 'train set' and 'trumpet' "
+    "in cursive, and Santa reads neither. Enjoy the 6 a.m. concerts, "
+    "Mum and Dad."
+)
 
 
-def output_path() -> Path:
-    directory = Path(os.getenv("MAKEFUN_OUTPUT_DIR", "/output"))
-    directory.mkdir(parents=True, exist_ok=True)
-    return directory / "entry.txt"
+def validate(entry: str) -> None:
+    if "\n" in entry:
+        raise ValueError("entry must be one line")
+    if not 1 <= len(entry) <= MAX_CHARS:
+        raise ValueError(f"entry is {len(entry)} chars, limit {MAX_CHARS}")
+    if not entry.startswith("Ho ho ho"):
+        raise ValueError("Santa should open in his own voice")
+
+
+def emit(entry: str) -> Path:
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(entry + "\n", encoding="utf-8")
+    return target
 
 
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 160, len(ENTRY)
-    assert "\n" not in ENTRY
-    target = output_path()
-    target.write_text(ENTRY + "\n", encoding="utf-8")
+    validate(ENTRY)
+    emit(ENTRY)
     print(ENTRY)
-    print(f"({len(ENTRY)} / 160 characters)")
+    print(f"[{len(ENTRY)}/{MAX_CHARS} characters]")
 
 
 if __name__ == "__main__":
